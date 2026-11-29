@@ -9,7 +9,7 @@ Inspired by [pf2E Extempore Effects](https://github.com/shemetz/pf2e-extempore-e
 - Adds a buff (type *Temporary*) to every **selected token's actor**. If no token is selected, it goes to the user's assigned character.
 - The buff's **description is the message content**.
 - A **Source** line sits at the top of the description. It links the originating item, the actor who posted the message, and the original time.
-- **Duration** is filled in automatically when the message comes from an item with a duration: spells, features, consumables and anything else with an action.
+- **Duration** is filled in automatically when the message comes from an item with a duration: spells, features, consumables etc.
 - The source is also stored in `flags["pf1-extempore-effects"].source`, which holds the message, item and actor UUIDs, the speaker, the author and a timestamp.
 
 ## Settings
