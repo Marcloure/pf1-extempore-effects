@@ -1,7 +1,7 @@
 {
   "id": "pf1-extempore-effects",
   "title": "PF1 Extempore Effects",
-  "description": "Right-click any chat message to turn it into a temporary Buff on the selected tokens. The buff's description is the message content, and it records where it came from.",
+  "description": "Turns any message into a temporary buff on the selected token. The buff retains the message content, duration and the source actor.",
   "authors": [
     {
       "name": "Marcloure"
