@@ -12,6 +12,8 @@ Inspired by [pf2E Extempore Effects](https://github.com/shemetz/pf2e-extempore-e
 - **Duration** is filled in automatically when the message comes from an item with a duration: spells, features, consumables etc.
 - The source is also stored in `flags["pf1-extempore-effects"].source`, which holds the message, item and actor UUIDs, the speaker, the author and a timestamp.
 
+<img width="1264" height="1060" alt="pf1-extempore-effects" src="https://github.com/user-attachments/assets/1ddcd51a-66cf-4e73-b08c-aba0ce549353" />
+
 ## Settings
 
 - **Activate buffs on creation** (world, default on)
