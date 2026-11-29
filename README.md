@@ -1,6 +1,6 @@
 # PF1 Extempore Effects
 
-A Foundry VTT v13 module for the Pathfinder 1e system. Allows turning any chat message into a temporary Buff with a right-click.
+A Pathfinder 1e Foundry module to turn any chat message into a temporary Buff onto selected tokens.
 
 Inspired by [pf2E Extempore Effects](https://github.com/shemetz/pf2e-extempore-effects).
 
