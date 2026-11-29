@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp version and URLs into module.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          REPO="https://github.com/${GITHUB_REPOSITORY}"
+          jq --arg v "$VERSION" --arg repo "$REPO" '
+            .version = $v
+            | .manifest = ($repo + "/releases/latest/download/module.json")
+            | .download = ($repo + "/releases/download/v" + $v + "/module.zip")
+          ' module.json > module.tmp && mv module.tmp module.json
+
+      - name: Build zip
+        run: zip -r module.zip module.json LICENSE README.md lang scripts styles
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            module.json
+            module.zip
+          generate_release_notes: true

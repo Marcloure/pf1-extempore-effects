@@ -1,0 +1,26 @@
+{
+  "pf1-extempore-effects": {
+    "contextMenu": "Extempore Buff",
+    "source": "Source",
+    "sourceMessage": "Chat message",
+    "postedBy": "posted by",
+    "defaultName": "Extempore Buff",
+    "errorNoTargets": "Select at least one token (or assign yourself a character) to receive the buff.",
+    "errorNoPermission": "You don't have permission to add a buff to {name}.",
+    "created": "Added buff \"{buff}\" to {actors}.",
+    "settings": {
+      "activate": {
+        "name": "Activate buffs on creation",
+        "hint": "If enabled, extempore buffs are created already active."
+      },
+      "openSheet": {
+        "name": "Open buff sheet after creation",
+        "hint": "If enabled, the new buff's sheet opens when it is added to a single actor, so you can set a duration or changes."
+      },
+      "gmOnly": {
+        "name": "GM only",
+        "hint": "If enabled, only GMs see the Extempore Buff option in the chat context menu."
+      }
+    }
+  }
+}
