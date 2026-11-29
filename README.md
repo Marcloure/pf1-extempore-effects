@@ -6,7 +6,7 @@ Inspired by [pf2E Extempore Effects](https://github.com/shemetz/pf2e-extempore-e
 
 ## What it does
 
-- Adds a buff (type *Temporary*) to every **selected token's actor**. If no token is selected, it goes to the user's assigned character.
+- Adds a buff (type *Temporary*) to every **selected token's actor** from a chat message.
 - The buff's **description is the message content**.
 - A **Source** line sits at the top of the description. It links the originating item, the actor who posted the message, and the original time.
 - **Duration** is filled in automatically when the message comes from an item with a duration: spells, features, consumables etc.
