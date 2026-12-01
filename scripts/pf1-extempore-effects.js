@@ -278,9 +278,29 @@ const createExtemporeBuff = async (message) => {
   }
 
   const created = [];
+  const enabled = [];
   for (const actor of actors) {
     if (!actor.isOwner) {
       ui.notifications.error(format('errorNoPermission', { name: actor.name }));
+      continue;
+    }
+
+    // Right-clicking a buff in PF1 only disables it, so reuse an existing buff
+    // with the same name instead of piling up duplicates. Refresh its duration
+    // and source so they reflect this message, then turn it back on.
+    const existing = actor.itemTypes.buff.find((b) => b.name === buffData.name);
+    if (existing) {
+      const updateData = {
+        'system.description.value': buffData.system.description.value,
+        [`flags.${MODULE_ID}.source`]: buffData.flags[MODULE_ID].source,
+      };
+      if (buffData.system.duration) {
+        updateData['system.duration'] = buffData.system.duration;
+      }
+
+      await existing.update(updateData);
+      await existing.setActive(true);
+      enabled.push(existing);
       continue;
     }
 
@@ -290,19 +310,27 @@ const createExtemporeBuff = async (message) => {
     }
   }
 
-  if (!created.length) {
-    return;
+  if (created.length) {
+    ui.notifications.info(
+      format('created', {
+        buff: buffData.name,
+        actors: created.map((b) => b.actor.name).join(', '),
+      }),
+    );
   }
 
-  ui.notifications.info(
-    format('created', {
-      buff: buffData.name,
-      actors: created.map((b) => b.actor.name).join(', '),
-    }),
-  );
+  if (enabled.length) {
+    ui.notifications.info(
+      format('enabled', {
+        buff: buffData.name,
+        actors: enabled.map((b) => b.actor.name).join(', '),
+      }),
+    );
+  }
 
-  if (created.length === 1 && game.settings.get(MODULE_ID, 'openSheet')) {
-    created[0].sheet.render(true);
+  const touched = [...created, ...enabled];
+  if (touched.length === 1 && game.settings.get(MODULE_ID, 'openSheet')) {
+    touched[0].sheet.render(true);
   }
 };
 

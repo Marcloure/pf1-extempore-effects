@@ -8,6 +8,7 @@
     "errorNoTargets": "Select at least one token (or assign yourself a character) to receive the buff.",
     "errorNoPermission": "You don't have permission to add a buff to {name}.",
     "created": "Added buff \"{buff}\" to {actors}.",
+    "enabled": "Enabled existing buff \"{buff}\" on {actors}.",
     "settings": {
       "activate": {
         "name": "Activate buffs on creation",
