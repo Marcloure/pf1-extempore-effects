@@ -293,13 +293,13 @@ const createExtemporeBuff = async (message) => {
       const updateData = {
         'system.description.value': buffData.system.description.value,
         [`flags.${MODULE_ID}.source`]: buffData.flags[MODULE_ID].source,
+        'system.active': true,
       };
       if (buffData.system.duration) {
         updateData['system.duration'] = buffData.system.duration;
       }
 
       await existing.update(updateData);
-      await existing.setActive(true);
       enabled.push(existing);
       continue;
     }
