@@ -32,13 +32,7 @@ Hooks.once('init', () => {
   });
 });
 
-/** v13 passes an HTMLElement; older versions a jQuery object. */
-const getMessage = (li) => {
-  if (li instanceof jQuery) {
-    li = li[0];
-  }
-  return game.messages.get(li?.dataset?.messageId);
-};
+const getMessage = (li) => game.messages.get(li?.dataset?.messageId);
 
 const stripHTML = (html) => {
   const div = document.createElement('div');
@@ -56,7 +50,7 @@ const cleanContent = (html) => {
   return div.innerHTML.trim();
 };
 
-/** The item a message came from, if any (owned item card, or a UUID origin). */
+/** The item a message came from, if any (owned item card). */
 const getSourceItem = (message) => {
   try {
     const item = message.itemSource;
@@ -69,7 +63,7 @@ const getSourceItem = (message) => {
   return null;
 };
 
-/** Whether the item on the card is unidentified (so its real name/link must not leak to players). */
+// Unidentified items must not leak their real name or link to players.
 const isHiddenItem = (message) => {
   return message.system?.item?.identified === false && !game.user.isGM;
 };
@@ -79,16 +73,15 @@ const getCardItemName = (message, item) => {
   return message.system?.item?.name || item?.name;
 };
 
-/** Units a buff can hold, plus conversions for longer units. */
 const UNIT_CONVERSION = {
   turn: { units: 'turn', mult: 1 },
   round: { units: 'round', mult: 1 },
   minute: { units: 'minute', mult: 1 },
   hour: { units: 'hour', mult: 1 },
   day: { units: 'hour', mult: 24 },
+  week: { units: 'hour', mult: 24 * 7 },
 };
 
-/** The action whose duration applies: the card's action, else the first item action with a duration. */
 const getSourceAction = (message, item) => {
   try {
     const action = message.actionSource;
@@ -103,30 +96,29 @@ const getSourceAction = (message, item) => {
   return actions.find((a) => UNIT_CONVERSION[a.duration?.units]) ?? null;
 };
 
-/**
- * Work out a buff duration ({ value, units }) from the message's item.
- * The formula is resolved now with the caster's roll data (using the CL the card was cast at),
- * since inside a buff @cl would refer to the buff's own level.
- */
+// Resolved now with the card's CL/SL: inside a buff, @cl would be the buff's own level.
 const getBuffDuration = async (message, item) => {
   if (!item) {
     return null;
   }
 
-  // Source is itself a buff: copy its duration as-is
   if (item.type === 'buff') {
     const { value, units, end } = item.system.duration ?? {};
     if (!units) {
       return null;
     }
-    return { value: value ?? '', units, end: end ?? '' };
+    // `end` may not be blank in the buff schema, so only copy it when set
+    const copied = { value: value ?? '', units };
+    if (end) {
+      copied.end = end;
+    }
+    return copied;
   }
 
   const action = getSourceAction(message, item);
   const duration = action?.duration;
   const conversion = UNIT_CONVERSION[duration?.units];
 
-  // inst, perm, spec, seeText, month, year, none
   if (!conversion) {
     return null;
   }
@@ -168,6 +160,18 @@ const getBuffDuration = async (message, item) => {
     value: `${Math.floor(total * conversion.mult)}`,
     units: conversion.units,
   };
+};
+
+// item.system.level on a spell is the spell level, not the CL.
+const getBuffLevel = (message, item) => {
+  const cardCL = message.system?.config?.cl;
+  if (Number.isFinite(cardCL)) {
+    return cardCL;
+  }
+  if (item?.type === 'buff' && Number.isFinite(item.system?.level)) {
+    return item.system.level;
+  }
+  return 0;
 };
 
 const getBuffName = (message, item) => {
@@ -224,7 +228,6 @@ const buildSourceBlock = (message, item) => {
 };
 
 const createExtemporeBuff = async (message) => {
-  // Targets: controlled tokens, falling back to the user's assigned character
   let actors = canvas.tokens?.controlled.map((t) => t.actor).filter((a) => a) ?? [];
   if (!actors.length && game.user.character) {
     actors = [game.user.character];
@@ -253,7 +256,7 @@ const createExtemporeBuff = async (message) => {
     system: {
       subType: 'temp',
       active: game.settings.get(MODULE_ID, 'activate'),
-      level: item?.system?.level ?? 0,
+      level: getBuffLevel(message, item),
       description: { value: buildSourceBlock(message, item) + body },
     },
     flags: {
@@ -285,13 +288,12 @@ const createExtemporeBuff = async (message) => {
       continue;
     }
 
-    // Right-clicking a buff in PF1 only disables it, so reuse an existing buff
-    // with the same name instead of piling up duplicates. Refresh its duration
-    // and source so they reflect this message, then turn it back on.
+    // PF1 right-click only disables buffs, so reuse a same-named one instead of duplicating.
     const existing = actor.itemTypes.buff.find((b) => b.name === buffData.name);
     if (existing) {
       const updateData = {
         'system.description.value': buffData.system.description.value,
+        'system.level': buffData.system.level,
         [`flags.${MODULE_ID}.source`]: buffData.flags[MODULE_ID].source,
         'system.active': true,
       };
@@ -336,9 +338,9 @@ const createExtemporeBuff = async (message) => {
 
 const addContextOption = (_app, options) => {
   options.unshift({
-    name: `${MODULE_ID}.contextMenu`,
+    label: `${MODULE_ID}.contextMenu`,
     icon: '<i class="fa-solid fa-hand-sparkles"></i>',
-    condition: (li) => {
+    visible: (li) => {
       if (game.settings.get(MODULE_ID, 'gmOnly') && !game.user.isGM) {
         return false;
       }
@@ -350,7 +352,7 @@ const addContextOption = (_app, options) => {
 
       return !!(stripHTML(message.content) || stripHTML(message.flavor));
     },
-    callback: (li) => {
+    onClick: (_event, li) => {
       const message = getMessage(li);
       if (message) {
         createExtemporeBuff(message);
@@ -359,7 +361,6 @@ const addContextOption = (_app, options) => {
   });
 };
 
-// v13
 Hooks.on('getChatMessageContextOptions', addContextOption);
 
 // Expose for macros: game.modules.get('pf1-extempore-effects').api.createExtemporeBuff(message)
